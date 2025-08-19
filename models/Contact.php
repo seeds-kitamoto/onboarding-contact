@@ -1,9 +1,9 @@
 <?php
 /**
- * 問い合わせモデル
+ * お問い合わせモデル
  */
 
-class Inquiry
+class Contact
 {
     private PDO $pdo;
     
@@ -22,15 +22,18 @@ class Inquiry
     public function save(array $data): int
     {
         try {
+            $this->pdo->beginTransaction();
+            
+            // contactsテーブルに保存
             $sql = "
-            INSERT INTO inquiries (
+            INSERT INTO contacts (
                 name, name_kana, email, gender, 
                 postal_code1, postal_code2, prefecture, city, address, building,
-                inquiry, source
+                inquiry
             ) VALUES (
                 :name, :name_kana, :email, :gender,
                 :postal_code1, :postal_code2, :prefecture, :city, :address, :building,
-                :inquiry, :source
+                :inquiry
             )
             ";
             
@@ -47,13 +50,28 @@ class Inquiry
             $stmt->bindValue(':address', $data['address'], PDO::PARAM_STR);
             $stmt->bindValue(':building', $data['building'] ?? '', PDO::PARAM_STR);
             $stmt->bindValue(':inquiry', $data['inquiry'], PDO::PARAM_STR);
-            $stmt->bindValue(':source', json_encode($data['source'] ?? []), PDO::PARAM_STR);
             
             $stmt->execute();
             
-            return (int) $this->pdo->lastInsertId();
+            $contactId = (int) $this->pdo->lastInsertId();
+            
+            // sourcesテーブルに保存
+            if (!empty($data['source'])) {
+                $sourceSql = "INSERT INTO sources (contact_id, source) VALUES (:contact_id, :source)";
+                $sourceStmt = $this->pdo->prepare($sourceSql);
+                
+                foreach ($data['source'] as $source) {
+                    $sourceStmt->bindValue(':contact_id', $contactId, PDO::PARAM_INT);
+                    $sourceStmt->bindValue(':source', $source, PDO::PARAM_STR);
+                    $sourceStmt->execute();
+                }
+            }
+            
+            $this->pdo->commit();
+            return $contactId;
             
         } catch (PDOException $e) {
+            $this->pdo->rollBack();
             error_log('Inquiry save failed: ' . $e->getMessage());
             throw new Exception('問い合わせデータの保存に失敗しました。');
         }
@@ -68,14 +86,21 @@ class Inquiry
     public function findById(int $id): ?array
     {
         try {
-            $sql = "SELECT * FROM inquiries WHERE id = :id";
+            $sql = "
+            SELECT c.*, GROUP_CONCAT(s.source) as sources
+            FROM contacts c
+            LEFT JOIN sources s ON c.id = s.contact_id
+            WHERE c.id = :id
+            GROUP BY c.id
+            ";
             $stmt = $this->pdo->prepare($sql);
             $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
             
             $result = $stmt->fetch();
             if ($result) {
-                $result['source'] = json_decode($result['source'], true) ?? [];
+                $result['source'] = $result['sources'] ? explode(',', $result['sources']) : [];
+                unset($result['sources']);
             }
             
             return $result ?: null;
@@ -94,13 +119,20 @@ class Inquiry
     public function findAll(): array
     {
         try {
-            $sql = "SELECT * FROM inquiries ORDER BY created_at DESC";
+            $sql = "
+            SELECT c.*, GROUP_CONCAT(s.source) as sources
+            FROM contacts c
+            LEFT JOIN sources s ON c.id = s.contact_id
+            GROUP BY c.id
+            ORDER BY c.created_at DESC
+            ";
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute();
             
             $results = $stmt->fetchAll();
             foreach ($results as &$result) {
-                $result['source'] = json_decode($result['source'], true) ?? [];
+                $result['source'] = $result['sources'] ? explode(',', $result['sources']) : [];
+                unset($result['sources']);
             }
             
             return $results;

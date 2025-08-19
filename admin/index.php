@@ -3,14 +3,14 @@
  * 管理画面 - お問い合わせ一覧
  */
 
-require_once __DIR__ . '/../models/Inquiry.php';
+require_once __DIR__ . '/../models/Contact.php';
 require_once __DIR__ . '/../enums/gender.php';
 
 try {
-    $inquiry = new Inquiry();
+    $contact = new Contact();
     
     // お問い合わせ一覧を取得
-    $inquiries = $inquiry->findAll();
+    $contacts = $contact->findAll();
     
 } catch (Exception $e) {
     error_log('Admin error: ' . $e->getMessage());
@@ -46,7 +46,7 @@ try {
         </div>
         
         <!-- お問い合わせ一覧 -->
-        <?php if (isset($inquiries) && !empty($inquiries)): ?>
+        <?php if (isset($contacts) && !empty($contacts)): ?>
         <div class="table-container">
             <table class="admin-table">
                 <thead>
@@ -62,21 +62,21 @@ try {
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($inquiries as $inquiry): ?>
+                    <?php foreach ($contacts as $contact): ?>
                     <tr>
-                        <td><?= htmlspecialchars($inquiry['id']) ?></td>
-                        <td><?= date('Y/m/d H:i', strtotime($inquiry['created_at'])) ?></td>
-                        <td><?= htmlspecialchars($inquiry['name']) ?></td>
-                        <td><?= htmlspecialchars($inquiry['email']) ?></td>
-                        <td><?= htmlspecialchars(GenderEnum::getLabel($inquiry['gender'])) ?></td>
-                        <td><?= htmlspecialchars($inquiry['prefecture']) ?></td>
+                        <td><?= htmlspecialchars($contact['id']) ?></td>
+                        <td><?= date('Y/m/d H:i', strtotime($contact['created_at'])) ?></td>
+                        <td><?= htmlspecialchars($contact['name']) ?></td>
+                        <td><?= htmlspecialchars($contact['email']) ?></td>
+                        <td><?= htmlspecialchars(GenderEnum::getLabel($contact['gender'])) ?></td>
+                        <td><?= htmlspecialchars($contact['prefecture']) ?></td>
                         <td class="inquiry-content">
-                            <?= nl2br(htmlspecialchars(trim($inquiry['inquiry']))) ?>
+                            <?= nl2br(htmlspecialchars(trim($contact['inquiry']))) ?>
                         </td>
                         <td>
-                            <?php if (!empty($inquiry['source'])): ?>
+                            <?php if (!empty($contact['source'])): ?>
                             <div class="source-tags">
-                                <?php foreach ($inquiry['source'] as $source): ?>
+                                <?php foreach ($contact['source'] as $source): ?>
                                     <span class="source-tag"><?= htmlspecialchars($source) ?></span>
                                 <?php endforeach; ?>
                             </div>

@@ -4,7 +4,7 @@
  * データベースに問い合わせ内容を保存し、メール送信
  */
 
-require_once __DIR__ . '/models/Inquiry.php';
+require_once __DIR__ . '/models/Contact.php';
 require_once __DIR__ . '/services/InquiryMailService.php';
 
 // POSTデータが存在しない場合はリダイレクト
@@ -32,17 +32,36 @@ try {
         'source' => $_POST['source'] ?? []
     ];
     
-    // データベースに保存
-    $inquiry = new Inquiry();
-    $inquiry->save($formData);
+    // トランザクション開始
+    $pdo = getPDO();
+    $pdo->beginTransaction();
+    
+    try {
+            // データベースに保存
+    $contact = new Contact();
+    $contact->save($formData);
 
-    // メール送信
-    $mailSent = InquiryMailService::send($formData['email'], $formData);
+        // メール送信
+        $mailSent = InquiryMailService::send($formData['email'], $formData);
+        
+        if (!$mailSent) {
+            throw new Exception('メール送信に失敗しました');
+        }
+        
+        // トランザクション確定
+        $pdo->commit();
+        
+    } catch (Exception $e) {
+        // トランザクションロールバック
+        $pdo->rollBack();
+        throw $e;
+    }
     
 } catch (Exception $e) {
     // エラーログを記録
     error_log('Inquiry save or mail error: ' . $e->getMessage());
     // エラーが発生してもサンクス画面は表示する
+    $mailSent = false;
 }
 ?>
 <!DOCTYPE html>

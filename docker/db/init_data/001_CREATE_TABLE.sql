@@ -1,5 +1,5 @@
 -- contactsテーブルを作成
-CREATE TABLE IF NOT EXISTS inquiries (
+CREATE TABLE IF NOT EXISTS contacts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
     name_kana VARCHAR(50) NOT NULL,
@@ -12,7 +12,14 @@ CREATE TABLE IF NOT EXISTS inquiries (
     address VARCHAR(100) NOT NULL,
     building VARCHAR(100),
     inquiry TEXT NOT NULL,
-    source JSON,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+);
+
+-- sourcesテーブルを作成
+CREATE TABLE IF NOT EXISTS sources (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    contact_id INT NOT NULL,
+    source VARCHAR(100) NOT NULL,
+    FOREIGN KEY (contact_id) REFERENCES contacts(id) ON DELETE CASCADE
+);
