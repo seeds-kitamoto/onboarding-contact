@@ -120,11 +120,11 @@ class Contact
     {
         try {
             $sql = "
-            SELECT c.*, GROUP_CONCAT(s.source) as sources
+            SELECT c.*, GROUP_CONCAT(s.source ORDER BY s.source) as sources
             FROM contacts c
             LEFT JOIN sources s ON c.id = s.contact_id
             GROUP BY c.id
-            ORDER BY c.created_at DESC
+            ORDER BY c.id DESC
             ";
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute();

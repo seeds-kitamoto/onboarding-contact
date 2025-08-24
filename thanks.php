@@ -4,6 +4,7 @@
  * データベースに問い合わせ内容を保存し、メール送信
  */
 
+require_once __DIR__ . '/private/database.php';
 require_once __DIR__ . '/models/Contact.php';
 require_once __DIR__ . '/services/InquiryMailService.php';
 

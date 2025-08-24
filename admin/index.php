@@ -52,7 +52,6 @@ try {
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>受信日時</th>
                         <th>氏名</th>
                         <th>メールアドレス</th>
                         <th>性別</th>
@@ -65,7 +64,6 @@ try {
                     <?php foreach ($contacts as $contact): ?>
                     <tr>
                         <td><?= htmlspecialchars($contact['id']) ?></td>
-                        <td><?= date('Y/m/d H:i', strtotime($contact['created_at'])) ?></td>
                         <td><?= htmlspecialchars($contact['name']) ?></td>
                         <td><?= htmlspecialchars($contact['email']) ?></td>
                         <td><?= htmlspecialchars(GenderEnum::getLabel($contact['gender'])) ?></td>
