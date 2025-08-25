@@ -15,16 +15,26 @@ define('DB_USER', 'user');
 define('DB_PASSWORD', 'password');
 
 /**
- * データベースへの接続を行う
+ * PDOデータベース接続を取得
  *
- * @return mysqli|void
+ * @return PDO
+ * @throws Exception
  */
-function connectDB()
+function getPDO(): PDO
 {
-    $connection = mysqli_connect(DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, DB_PORT);
-    if ($connection->error) {
-        die("Connection failed: " . $connection->connect_error);
+    try {
+        $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', 
+            DB_HOST, DB_PORT, DB_NAME);
+        
+        $pdo = new PDO($dsn, DB_USER, DB_PASSWORD, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]);
+        
+        return $pdo;
+    } catch (PDOException $e) {
+        error_log('Database connection failed: ' . $e->getMessage());
+        throw new Exception('データベース接続に失敗しました。');
     }
-
-    return $connection;
 }
