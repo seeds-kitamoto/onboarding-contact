@@ -25,14 +25,9 @@ try {
     <title>管理画面 - お問い合わせ一覧</title>
     <link rel="stylesheet" href="../assets/css/style.css">
 </head>
-<body>
-    <div class="admin-header">
-        <div class="container">
-            <h1>管理画面 - お問い合わせ一覧</h1>
-        </div>
-    </div>
-    
-    <div class="container">
+<body>    
+    <div class="admin-container">
+        <h1>管理画面 - お問い合わせ一覧</h1>
         <?php if (isset($error)): ?>
             <div style="background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
                 <?= htmlspecialchars($error) ?>
@@ -53,9 +48,11 @@ try {
                     <tr>
                         <th>ID</th>
                         <th>氏名</th>
+                        <th>フリガナ</th>
                         <th>メールアドレス</th>
                         <th>性別</th>
-                        <th>都道府県</th>
+                        <th>郵便番号</th>
+                        <th>住所</th>
                         <th>お問い合わせ内容</th>
                         <th>経由</th>
                     </tr>
@@ -65,9 +62,11 @@ try {
                     <tr>
                         <td><?= htmlspecialchars($contact['id']) ?></td>
                         <td><?= htmlspecialchars($contact['name']) ?></td>
+                        <td><?= htmlspecialchars($contact['name_kana']) ?></td>
                         <td><?= htmlspecialchars($contact['email']) ?></td>
                         <td><?= htmlspecialchars(GenderEnum::getLabel($contact['gender'])) ?></td>
-                        <td><?= htmlspecialchars($contact['prefecture']) ?></td>
+                        <td><?= htmlspecialchars($contact['postal_code1'] . '-' . $contact['postal_code2']) ?></td>
+                        <td><?= htmlspecialchars($contact['prefecture'] . $contact['city'] . $contact['address'] . ($contact['building'] ? ' ' . $contact['building'] : '')) ?></td>
                         <td class="inquiry-content">
                             <?= nl2br(htmlspecialchars(trim($contact['inquiry']))) ?>
                         </td>
